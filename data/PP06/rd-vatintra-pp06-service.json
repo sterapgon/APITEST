@@ -1,0 +1,18 @@
+﻿[
+    {
+        "url":  "/rd-vatintra-pp06-service/pp06/processPP06",
+        "body":{}
+    },
+    {
+        "url":  "/rd-vatintra-pp06-service/pp061/processPP061",
+        "body":{}
+    },
+    {
+        "url":  "/rd-vatintra-pp06-service/rpt/JobPreProcessTqrpp06",
+        "body":{}
+    },
+    {
+        "url":  "rd-vatintra-pp015-service/pp015/api/processUpdateCentralData",
+        "body":{}
+    }
+]

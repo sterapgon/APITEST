@@ -1,0 +1,8 @@
+# Core test runner
+robotframework>=6.0
+
+# HTTP client for Robot Framework
+robotframework-requests>=0.9.5
+
+# Webhook helper (standard Python script)
+requests>=2.31.0

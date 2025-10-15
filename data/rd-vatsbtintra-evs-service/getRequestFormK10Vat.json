@@ -1,0 +1,16 @@
+[
+    {
+        "url": "/rd-vatsbtintra-evs-service/refund/getRequestFormK10Vat",
+        "body": {
+            "batchDate": "2025-09-15",
+            "taxType": "006"
+        }
+    },
+    {
+        "url": "/rd-vatsbtintra-evs-service/refund/getRequestFormK10Sbt",
+        "body": {
+            "batchDate": "2025-09-15",
+            "taxType": "006"
+        }
+    }
+]

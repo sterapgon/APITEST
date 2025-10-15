@@ -1,0 +1,17 @@
+[
+  {
+    "url": "/rd-sbtintra-de01-service/updjob/JobUpdateDataAfterProcessOn0300"
+  },
+  {
+    "url": "/rd-sbtintra-de01-service/updjob/JobUpdateDataAfterProcess"
+  },
+  {
+    "url": "/rd-sbtintra-de01-service/updjob/JobUpdatePT20StatusOfPT09OnInternetPortalProcess"
+  },
+  {
+    "url": "/rd-sbtintra-de01-service/updjob/JobUpdatePT20StatusProcess"
+  },
+  {
+    "url": "/rd-sbtintra-de01-service/updjob/JobUpdateStatusConsiderProcessOn1700"
+  }
+]

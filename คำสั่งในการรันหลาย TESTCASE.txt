@@ -1,0 +1,19 @@
+เนื่องจาก Robot Framework โดยพื้นฐานแล้วจะรัน Test Case แบบ ตามลำดับ (sequentially) ครับ การจะทำให้รันพร้อมกัน (Parallel Execution) คุณจะต้องใช้เครื่องมือภายนอกเข้ามาช่วย ซึ่งเครื่องมือที่นิยมใช้มากที่สุดคือ robotframework-pabot ครับ
+
+pabot เป็นเครื่องมือที่ออกแบบมาเพื่อรัน Test Case หลายๆ อันพร้อมกัน ทำให้คุณประหยัดเวลาในการทดสอบได้มาก โดยเฉพาะเมื่อมี Test Case จำนวนมาก
+
+ขั้นตอนการรัน Test Case แบบขนาน (Parallel)
+ติดตั้ง pabot:
+เปิด Command Prompt หรือ Terminal แล้วรันคำสั่งนี้เพื่อติดตั้ง pabot
+
+pip install robotframework-pabot
+แก้ไขคำสั่งในการรัน:
+จากเดิมที่คุณใช้ robot ในการรันไฟล์ทดสอบ คุณจะต้องเปลี่ยนมาใช้คำสั่ง pabot แทนครับ
+
+สมมติว่าไฟล์ Robot Framework ของคุณชื่อ api_tests.robot คำสั่งในการรันจะเปลี่ยนเป็น:
+
+pabot api_tests.robot
+ถ้าคุณต้องการกำหนดจำนวน Test Case ที่จะรันพร้อมกัน (Worker) คุณสามารถใช้พารามิเตอร์ --processes ได้ เช่น:
+
+pabot --processes 2 api_tests.robot
+คำสั่งนี้จะสั่งให้ pabot สร้าง Worker ขึ้นมา 2 ตัว เพื่อรัน Test Case ทั้งสองของคุณ (VAT TRANSFER SERVICES 1 และ SBT TRANSFER SERVICES 2) พร้อมกันครับ

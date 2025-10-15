@@ -1,0 +1,81 @@
+@echo off
+setlocal EnableExtensions EnableDelayedExpansion
+cd /d "%~dp0.."
+
+REM Suite and base command for UAT
+set "SUITE=suites\transfer\jobTransferDataInternetOn1700.robot"
+set "CMD=robot -v ENV_NAME:uat"
+
+REM Optional config JSON: argument 1 or default path under scripts\config
+set "CONFIG=%~1"
+if "%CONFIG%"=="" set "CONFIG=%~dp0config\transfer_1700_uat.json"
+
+REM Try read JSON config (run: vat|sbt|all, interactive: true|false)
+set "RUN="
+set "INTERACTIVE="
+for /f "usebackq delims=" %%L in (`powershell -NoProfile -Command ^
+  "$ErrorActionPreference='SilentlyContinue'; $p='%CONFIG%'; if (Test-Path $p) { try { $j=Get-Content -Raw $p ^| ConvertFrom-Json } catch {} }; if ($j) { $run=($j.run ^| Out-String).Trim().ToLower(); if (-not $run) { $run='all' }; $interactive=$j.interactive; if ($interactive -eq $null) { $interactive=$true }; Write-Output ('RUN='+$run); Write-Output ('INTERACTIVE='+$interactive) }"
+`) do (
+  for /f "tokens=1,2 delims==" %%A in ("%%L") do set "%%A=%%B"
+)
+
+if /I "%RUN%"=="vat" set "DEF=1"
+if /I "%RUN%"=="sbt" set "DEF=2"
+if /I "%RUN%"=="all" set "DEF=3"
+if not defined DEF set "DEF=3"
+
+REM Decide interactive vs non-interactive
+set "GO="
+REM Allow override to force menu
+if /I "%~2"=="/menu" set "INTERACTIVE=true"
+if /I "%~2"=="-menu" set "INTERACTIVE=true"
+if /I "%INTERACTIVE%"=="false" set "GO=1"
+if not defined GO (
+  echo -----------------------------------------------
+  echo  UAT Transfer 1700 - Select what to run
+  echo -----------------------------------------------
+  echo  1) VAT only
+  echo  2) SBT only
+  echo  3) Both (all)  [default]
+  echo  4) Exit
+  echo.
+  where choice >nul 2>&1
+  if errorlevel 1 (
+    set /p SEL="Enter choice (1-4) [default %DEF%]: "
+    if not defined SEL set "SEL=%DEF%"
+  ) else (
+    choice /C 1234 /N /T 30 /D %DEF% /M "Choose (1-4), default %DEF% in 30s: "
+    set "SEL=%ERRORLEVEL%"
+  )
+  if "%SEL%"=="4" goto :end
+) else (
+  set "SEL=%DEF%"
+)
+
+set "FILTER="
+if "%SEL%"=="1" set "FILTER=-t jobTransfer_VAT_DataInternetOn1700"
+if "%SEL%"=="2" set "FILTER=-t jobTransfer_SBT_DataInternetOn1700"
+
+echo.
+echo Running: %CMD% %FILTER% %SUITE%
+where robot >nul 2>&1
+if errorlevel 1 (
+  if exist "%CD%\robot.cmd" (
+    rem ok, robot shim in place
+  ) else (
+    echo 'robot' not found. Please run scripts\Run_Bootstrap.bat first.
+    goto :end
+  )
+)
+%CMD% %FILTER% %SUITE%
+
+echo.
+echo Press any key to close...
+pause >nul
+
+:end
+echo.
+echo Press any key to close...
+pause >nul
+endlocal
+

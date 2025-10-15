@@ -1,0 +1,20 @@
+﻿[
+    {
+        "url":  "/rd-vatintra-de01-service/updjob/JobUpdateDataAfterProcessOn0300"
+    },
+    {
+        "url":  "/rd-vatintra-de01-service/updjob/JobUpdateDataAfterProcess"
+    },
+    {
+        "url":  "/rd-vatintra-de01-service/updjob/JobUpdatePP01ApproveToPP20Procedure"
+    },
+    {
+        "url":  "/rd-vatintra-de01-service/updjob/JobUpdatePP01NotApproveToInternet"
+    },
+    {
+        "url":  "/rd-vatintra-de01-service/updjob/JobUpdatePP01NotApproveToNextVSR"
+    },
+    {
+        "url":  "/rd-vatintra-de01-service/updjob/JobUpdatePP20StatusProcess"
+    }
+]

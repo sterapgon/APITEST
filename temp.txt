@@ -1,0 +1,178 @@
+*** Settings ***
+Library    RequestsLibrary
+Library    OperatingSystem
+Library    Collections
+Library    BuiltIn
+Library    String
+Resource   ../../resources/line_oa.robot
+Suite Setup    Select Environment
+
+*** Variables ***
+${REQUEST_TIMEOUT}    ${NONE}
+${ENV_NAME}           uat
+${BASE_URL_UAT}       https://vsintra-uat.rd.go.th
+${BASE_URL_PRD}       https://vsintra.rd.go.th
+${JSON_FILE_UAT}      data/PP06/rd-vatintra-pp06-service.json
+${JSON_FILE_PRD}      data/PP06/rd-vatintra-pp06-service.json
+${AUTH_MODE}          basic
+# Basic auth for PROD
+${BASIC_USER_PRD}     userprd
+${BASIC_PASS_PRD}     p@ssw0rd
+# Basic auth for UAT
+${BASIC_USER_UAT}     usertest
+${BASIC_PASS_UAT}     password
+# Bearer tokens (optional; used when AUTH_MODE=bearer)
+${BEARER_TOKEN_UAT}   =eyJraWQiOiJJcTFpUzlTRlJoNGdCYjk5SThvRFlET2xDTDFoRi1sUHpnbkMzQmxMIiwiYWxnIjoiUlMyNTYifQ.eyJpc3MiOiJodHRwczovL3ZzaW50cmEtdWF0LnJkLmdvLnRoL3JkLXVzZXItb2F1dGgtc2VydmljZSIsInN1YiI6IlBDQzAwNzg1IiwiYXVkIjoicmQtdmF0c2J0aW50cmEtd2ViIiwiaWF0IjoxNzYwNDM2OTI1LCJuYmYiOjE3NjA0MzY5MjUsImV4cCI6MTc2MzExNTMyNSwiaWQiOnsic3lzdGVtSWQiOiJWQVRTQlRVQVQiLCJzeXN0ZW1OYW1lIjoi4Lij4Liw4Lia4Lia4Lie4Li04LiI4Liy4Lij4LiT4Liy4Lig4Liy4Lip4Li14Lih4Li54Lil4LiE4LmI4Liy4LmA4Lie4Li04LmI4Lih4LmB4Lil4Liw4Lig4Liy4Lip4Li14LiY4Li44Lij4LiB4Li04LiI4LmA4LiJ4Lie4Liy4LiwIiwic3lzdGVtVHJhbnNhY3Rpb25zIjpbeyJ0cmFuc2FjdGlvbiI6IlBSSVYtMTAzIiwic3lzdGVtUHJpdmlsZWdlcyI6WyIwIl19XSwic3lzdGVtVXNlckdyb3VwIjpbIlNPLTAyLTEwIl0sInN5c3RlbUxvY2F0aW9uR3JvdXAiOiJDbGlDMDAxIiwidXNlcklkIjoiUENDMDA3ODUiLCJ1c2VyRnVsbE5hbWUiOiLguJnguLLguKLguJzguLnguYnguJfguJTguKrguK3guJog4Lij4Liw4Lia4LiaIiwidXNlclJkT2ZmaWNlQ29kZSI6IjAxMDA1MDAwIiwidXNlck9mZmljZUNvZGUiOiIwMTAwNTAwMCIsInVzZXJPZmZpY2VOYW1lIjoi4Liq4LiXLuC4geC4o-C4uOC4h-C5gOC4l-C4nuC4oeC4q-C4suC4meC4hOC4oyA1IiwiY2xpZW50TG9jYXRpb24iOiIwMTAwNTAwMCIsImxvY2F0aW9uTWFjaGluZU51bWJlciI6IkNMSTAwMDAwNzE4LTA3NjIiLCJ0b2tlbklkIjoiZXlKemRXSWlPaUl4TWpNMElpd2lZWFZrSWpwYkltRmtiV2x1SWwwc0ltbHpjeUk2SW0xaGMyOXVMbTFsZEdGdGRXY3VibVYwSWl3aVpYaHdJam94TlRjME5URXlOelkxTENKcFlYUWlPakUxTmpZM016WTNOalVzSW1wMGFTSTZJbVkzWW1abE16Tm1MVGRpWmpjdE5HVmlOQzA0WlRVNUxUazVNVGM1T1dJMVpXSTRZU0o5IiwidXNlclJkQ29kZSI6IjIzMzIwMCIsInVzZXJQb3NpdGlvbiI6IuC4meC4seC4geC4p-C4tOC4iuC4suC4geC4suC4o-C4hOC4reC4oeC4nuC4tOC4p-C5gOC4leC4reC4o-C5jOC4iuC4s-C4meC4suC4jeC4geC4suC4oyIsInBvc2l0aW9uIjoi4LmA4LiI4LmJ4Liy4Lir4LiZ4LmJ4Liy4LiX4Li14LmI4Liq4LmI4Lin4LiZ4Lia4Lij4Li04Lir4Liy4Lij4LivIiwiZ3JvdXBOYW1lIjoi4LmA4LiI4LmJ4Liy4Lir4LiZ4LmJ4Liy4LiX4Li14LmI4Liq4LmI4Lin4LiZ4Lia4Lij4Li04Lir4Liy4Lij4LiH4Liy4LiZ4LiX4Lix4LmI4Lin4LmE4LibIOC4quC4ly4iLCJvZmZTaG9ydE5hbWUiOiLguKrguJcu4LiB4LiX4LihLiA1Iiwic2VjcmV0YXJ5IjoiWSIsImNsaWVudExvY2F0aW9uT2ZmaWNlTmFtZSI6IuC4quC4ly7guIHguJfguKEuIDUiLCJicm93c2VyIjoiQ2hyb21lIDE0MS4wLjAuMCIsImxvZ2luUmVzcG9uc2UiOm51bGwsImFwcG9pbnRBY3RpbmdPckZvckZsZyI6IjAiLCJhcHBvaW50QWN0aW5nT3JGb3IiOnsiYXBwb2ludEZvckZsZyI6IjAiLCJmb3JNZW51TGlzdCI6W10sImFwcG9pbnRBY3RpbmdGbGciOiIwIiwiYWN0aW5nTWVudUxpc3QiOltdLCJhcHBvaW50QWN0aW5nUG9zTmFtIjp7fSwiYXBwb2ludEFjdGluZ09mcmNvZCI6e319LCJ0ZWFtSWQiOm51bGwsInN1YlRlYW1JZCI6bnVsbH0sInVzZXJJZCI6IlBDQzAwNzg1In0.abd0a2Py5I9d1jS43POy7NHxL_DHOv-g15w0ppcy43Xh06Zeh-MobHQbodLK-5fMPFBe_3I_I4g1ITFAhks4dOmsveDwuovkWHE-c6-g5g8QuUY4MD25ybbhJY825uGW3TZMOymrRxgJVDTdynmVDkv_9xrbs_3YxRsurVntOc_Aql140-T2rSYhrGcgngkdz7y4Xrzhmrtzwe0IjXxkiK0ylXN8vrZMDS4MB_P2YpZWrsuI_f6vIqLmm7iF9B4I3bhEyGkSsuG0wmzf4ukXP4rUZsgzVM9Ki81_FicBtgovPLbdIYugEQnJB2-koW6N9d3pgdnnJk8VvrfwYraogA
+${BEARER_TOKEN_PRD}   ${EMPTY}
+# existing effective variables below remain; Select Environment will override as needed.
+
+*** Test Cases ***
+rd-vatintra-pp06-service
+    # เน€เธ•เธฃเธตเธขเธก log file เธเนเธญเธเธญเนเธฒเธ JSON เนเธฅเธฐเนเธขเธเนเธเธฅเน€เธ”เธญเธฃเนเน€เธเธเธฒเธฐเธเธญเธเธเธธเธ”เธเธตเน
+    ${RUN_TS}=    Get Time
+    ${RUN_TS_SAFE}=    Replace String    ${RUN_TS}    :    -
+    ${RUN_TS_SAFE}=    Replace String    ${RUN_TS_SAFE}    ${SPACE}    _
+    ${RUN_DATE}=    Get Substring    ${RUN_TS}    0    10
+    ${RUN_DATE_YYYYMMDD}=    Replace String    ${RUN_DATE}    -    ${EMPTY}
+    ${log_parent_dir}=    Set Variable    log_data/all/${RUN_DATE_YYYYMMDD}/rd_vatintra_pp06_service
+    ${log_dir}=    Set Variable    ${log_parent_dir}
+    Create Directory    ${log_dir}
+    ${suite_safe}=    Replace String    ${SUITE_NAME}    ${SPACE}    _
+    ${test_safe}=     Replace String    ${TEST_NAME}     ${SPACE}    _
+    ${env_safe}=      Get Variable Value    ${ENV_NAME}    unknown
+    ${log_file}=      Set Variable    ${log_dir}/log_${RUN_TS_SAFE}_${suite_safe}__${test_safe}__${env_safe}.txt
+    ${ENV_DISPLAY}=    Get Variable Value    ${ENV_NAME}    unknown
+    Append To File    ${log_file}    ========================================\n
+    Append To File    ${log_file}    Run Timestamp: ${RUN_TS}\n
+    Append To File    ${log_file}    Running APIs from: ${JSON_FILE}\n
+    Append To File    ${log_file}    Base URL: ${BASE_URL}\n
+    Append To File    ${log_file}    Environment: ${ENV_DISPLAY}\n
+    ${status}    ${json_text}=    Run Keyword And Ignore Error    Get File    ${JSON_FILE}
+    IF    '${status}'!='PASS'
+        Append To File    ${log_file}    ERROR: Cannot read JSON file: ${JSON_FILE}\n
+        Fail    Cannot read JSON file: ${JSON_FILE}
+    END
+    ${json_text}=    Evaluate    $json_text.lstrip(u'\ufeff')
+    @{api_list}=     Evaluate    (lambda x: x if isinstance(x, list) else [x])(json.loads(r'''${json_text}'''))    json
+    @{failures}=     Create List
+
+
+    FOR    ${api}    IN    @{api_list}
+        ${get_url_status}    ${endpoint}=    Run Keyword And Ignore Error    Get From Dictionary    ${api}    url
+        IF    '${get_url_status}'!='PASS'
+            Append To File    ${log_file}    ========================================\n
+            Append To File    ${log_file}    Endpoint: <missing url>\n
+            Append To File    ${log_file}    Status: -1\n
+            Append To File    ${log_file}    Response:\n
+            Append To File    ${log_file}    Missing key 'url' in item\n
+            Append To File    ${log_file}    ========================================\n
+            Log To Console    ========================================
+            Log To Console    Endpoint: <missing url>
+            Log To Console    Status: -1
+            Log To Console    Response:
+            Log To Console    Missing key 'url' in item
+            Append To List    ${failures}    <missing url> - -1
+            Continue For Loop
+        END
+        &{headers}=     Create Dictionary
+        ...    Content-Type=application/json
+        ...    Accept=application/json
+        ${auth_mode}=    Get Variable Value    ${AUTH_MODE}    basic
+        ${auth_mode_lower}=    Convert To Lowercase    ${auth_mode}
+        IF    '${ENV_NAME}'=='prod'
+            @{basic_auth}=  Create List    ${BASIC_USER_PRD}    ${BASIC_PASS_PRD}
+            ${bearer_token}=    Get Variable Value    ${BEARER_TOKEN_PRD}    ${EMPTY}
+        ELSE
+            @{basic_auth}=  Create List    ${BASIC_USER_UAT}    ${BASIC_PASS_UAT}
+            ${bearer_token}=    Get Variable Value    ${BEARER_TOKEN_UAT}    ${EMPTY}
+        END
+        IF    '${auth_mode_lower}'=='bearer'
+            ${token}=    Strip String    ${bearer_token}
+            Should Not Be Empty    ${token}    Bearer token not configured for ${ENV_NAME}
+            Set To Dictionary    ${headers}    Authorization=Bearer ${token}
+            ${sess_status}    ${sess_msg}=    Run Keyword And Ignore Error    Create Session    api    ${BASE_URL}    headers=${headers}    verify=${False}    disable_warnings=${True}
+        ELSE
+            ${sess_status}    ${sess_msg}=    Run Keyword And Ignore Error    Create Session    api    ${BASE_URL}    headers=${headers}    auth=${basic_auth}    verify=${False}    disable_warnings=${True}
+        END
+        IF    '${sess_status}'!='PASS'
+            ${status}=    Set Variable    -1
+            ${pretty}=    Set Variable    ${sess_msg}
+            Append To File    ${log_file}    ========================================\n
+            Append To File    ${log_file}    Endpoint: ${endpoint}\n
+            Append To File    ${log_file}    Status: ${status}\n
+            Append To File    ${log_file}    Response:\n
+            Append To File    ${log_file}    ${pretty}\n
+            Append To File    ${log_file}    ========================================\n
+            Log    ========================================
+            Log    Endpoint: ${endpoint}
+            Log    Status: ${status}
+            Log    <pre>${pretty}</pre>    INFO    html=True
+            Log To Console    ========================================
+            Log To Console    Endpoint: ${endpoint}
+            Log To Console    Status: ${status}
+            Log To Console    Response:
+            Log To Console    ${pretty}
+            Append To List    ${failures}    ${endpoint} - ${status}
+            Continue For Loop
+        END
+        ${has_body}=    Run Keyword And Return Status    Dictionary Should Contain Key    ${api}    body
+        IF    ${has_body}
+            ${body}=    Set Variable    ${api['body']}
+            ${post_status}    ${resp}=    Run Keyword And Ignore Error    POST On Session    api    url=${endpoint}    json=${body}    expected_status=any    timeout=${REQUEST_TIMEOUT}
+        ELSE
+            ${post_status}    ${resp}=    Run Keyword And Ignore Error    POST On Session    api    url=${endpoint}    expected_status=any    timeout=${REQUEST_TIMEOUT}
+        END
+        IF    '${post_status}'=='PASS'
+            ${status}=    Set Variable    ${resp.status_code}
+            ${pretty}=    Evaluate    (json.dumps(json.loads($resp.text), indent=4, ensure_ascii=False) if 'json' in (($resp.headers or {}).get('Content-Type','').lower()) else $resp.text)    json
+        ELSE
+            ${status}=    Set Variable    -1
+            ${pretty}=    Set Variable    ${resp}
+        END
+        
+        # เน€เธเธตเธขเธ log เธฅเธเนเธเธฅเน
+        Append To File    ${log_file}    ========================================\n
+        Append To File    ${log_file}    Endpoint: ${endpoint}\n
+        Append To File    ${log_file}    Status: ${status}\n
+        Append To File    ${log_file}    Response:\n
+        Append To File    ${log_file}    ${pretty}\n
+        Append To File    ${log_file}    ========================================\n
+
+        # เน€เธเธตเธขเธ log เธฅเธ Robot log เนเธซเนเน€เธซเนเธเน€เธซเธกเธทเธญเธเนเธเนเธเธฅเน (เนเธเน <pre> เน€เธเธทเนเธญเธเธเธฃเธนเธเนเธเธ)
+        Log    ========================================
+        Log    Endpoint: ${endpoint}
+        Log    Status: ${status}
+        Log    Response (pretty/Raw):
+        Log    <pre>${pretty}</pre>    INFO    html=True
+
+        # เน€เธเธดเนเธกเธเธณเธชเธฑเนเธเธเธตเนเน€เธเธทเนเธญเนเธชเธ”เธเธเธฅเนเธ Console
+        Log To Console    ========================================
+        Log To Console    Endpoint: ${endpoint}
+        Log To Console    Status: ${status}
+        Log To Console    Response:
+        Log To Console    ${pretty}
+        IF    ${status} != 200
+            Append To List    ${failures}    ${endpoint} - ${status}
+        END
+        Notify Line Response    ${endpoint}    ${status}    ${pretty}    ${log_file}
+        Log To Console    ========================================
+    END
+
+    ${fail_count}=    Get Length    ${failures}
+    IF    ${fail_count} > 0
+        ${failures_str}=    Catenate    SEPARATOR= |    @{failures}
+        Log    Failed endpoints: ${failures_str}
+        Fail   ${fail_count} endpoints failed
+    END
+
+*** Keywords ***
+Select Environment
+    IF    '${ENV_NAME}'=='prod'
+        Set Suite Variable    ${BASE_URL}    ${BASE_URL_PRD}
+        Set Suite Variable    ${JSON_FILE}   ${JSON_FILE_PRD}
+    ELSE
+        Set Suite Variable    ${BASE_URL}    ${BASE_URL_UAT}
+        Set Suite Variable    ${JSON_FILE}   ${JSON_FILE_UAT}
+    END
+    Load Line OA Settings
+

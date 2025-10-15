@@ -1,0 +1,6 @@
+# Core test runner
+robotframework>=6.0
+
+# HTTP client for Robot Framework
+robotframework-requests>=0.9.5
+
