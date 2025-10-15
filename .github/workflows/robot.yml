@@ -1,0 +1,62 @@
+name: Quality Checks
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      env:
+        description: "Environment to run (uat/prod)"
+        required: true
+        type: choice
+        default: uat
+        options:
+          - uat
+          - prod
+
+jobs:
+  uat:
+    # Auto on push/PR; selectable on manual dispatch when env == uat
+    if: github.event_name != 'workflow_dispatch' || github.event.inputs.env == 'uat'
+    name: Validate (UAT)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Validate JSON files
+        run: python scripts/validate_json.py
+
+      - name: Cleanup unused JSON (dry-run)
+        run: python scripts/cleanup_unused_json.py
+
+  prod:
+    name: Validate (PROD, manual)
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.env == 'prod'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Validate JSON files
+        run: python scripts/validate_json.py
+
+      - name: Cleanup unused JSON (dry-run)
+        run: python scripts/cleanup_unused_json.py

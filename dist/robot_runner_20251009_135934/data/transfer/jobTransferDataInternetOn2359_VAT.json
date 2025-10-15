@@ -1,0 +1,20 @@
+[
+  {
+    "url": "/rd-vatintra-de01-service/commonjob/jobTransferDataInternetOn2359"
+  },
+  {
+    "url": "/rd-vatintra-pp06-service/pp06job/commonjob/jobMainTransferPP06DataInternetOn1700"
+  },
+  {
+    "url": "/rd-vatintra-de01-service/pp07job/jobMainPP07TransferInternetOn2400"
+  },
+  {
+    "url": "/rd-vatintra-so1-service/so1/update-inter-transfer"
+  },
+  {
+    "url": "/rd-vatintra-pp13-service/commonjob/jobTransferPP13DataInternetOn2359"
+  },
+  {
+    "url": "/rd-vatintra-de01-service/pp013job/jobMainPP013TransferInternetOn2400"
+  }
+]

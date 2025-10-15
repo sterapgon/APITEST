@@ -1,0 +1,13 @@
+# Robot Framework artifacts
+log.html
+report.html
+output.xml
+interactive_console_output.xml
+log_*.txt
+pabot_results/
+result/
+
+# System files
+*.log
+.DS_Store
+Thumbs.db

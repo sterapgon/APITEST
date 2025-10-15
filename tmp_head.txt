@@ -1,0 +1,73 @@
+param(
+    [ValidateSet('uat','prod')]
+    [string]$Env,
+    [ValidateSet('after_process','after_process_1700','transfer00','transfer17')]
+    [string]$Target,
+    [string]$LogLevel = 'INFO'
+)
+
+$ErrorActionPreference = 'Stop'
+
+# Resolve repo root
+$scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$root = (Resolve-Path (Join-Path $scriptDir '..')).Path
+Set-Location $root
+
+# Optional venv
+$venvActivate = Join-Path $root "venv\Scripts\Activate.ps1"
+if (Test-Path $venvActivate) { . $venvActivate }
+
+function Get-RobotCommand {
+    if (Get-Command robot -ErrorAction SilentlyContinue) {
+        return @{ Exe = 'robot'; BaseArgs = @() }
+    } elseif (Get-Command python -ErrorAction SilentlyContinue) {
+        return @{ Exe = 'python'; BaseArgs = @('-m','robot') }
+    } else { return $null }
+}
+
+# Map target to suite path and result subdir
+switch ($Target) {
+    'after_process' { $suitePath = 'suites/after_process'; $sub = 'after_process' }
+    'after_process_1700' { $suitePath = 'suites/consider/AFTERPROCESS_1700.robot'; $sub = 'after_process_1700' }
+    'transfer00'    { $suitePath = 'suites/transfer/00.00_VATSBT_TRANFER_subsuite.robot'; $sub = 'transfer_00' }
+    'transfer17'    { $suitePath = 'suites/transfer/17.00_VATSBT_TRANFER_SERVICES.robot'; $sub = 'transfer_17' }
+}
+
+$ts = Get-Date -Format yyyyMMdd_HHmmss
+$date = Get-Date -Format yyyyMMdd
+$resultsBase = if ($Env -eq 'uat') { 'results_uat' } else { 'results' }
+$outDir = Join-Path $root (Join-Path $resultsBase (Join-Path $ts $sub))
+New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+
+# Console log path (always capture full console to txt)
+$consoleDir = Join-Path $root (Join-Path 'console_logs' (Join-Path $Env $sub))
+New-Item -ItemType Directory -Force -Path $consoleDir | Out-Null
+$consoleLog = Join-Path $consoleDir ("console_" + $ts + ".txt")
+
+$cmd = Get-RobotCommand
+if (-not $cmd) {
+    Write-Error "Neither 'robot' nor 'python' found in PATH."
+    exit 1
+}
+
+$argsList = @()
+if ($cmd['BaseArgs']) { $argsList += $cmd['BaseArgs'] }
+$argsList += @('-v', "ENV_NAME:$Env", '--loglevel', $LogLevel, '-d', $outDir, $suitePath)
+
+Write-Host ("[{0}] Running: {1} {2}" -f (Get-Date -Format o), $cmd['Exe'], ($argsList -join ' '))
+
+& $cmd['Exe'] $argsList 2>&1 | Tee-Object -FilePath $consoleLog -Append
+$code = $LASTEXITCODE
+
+Write-Host ("[{0}] Finished with exit code: {1}" -f (Get-Date -Format o), $code)
+Write-Host ("Robot log: " + (Join-Path $outDir 'log.html'))
+Write-Host ("Console log: " + $consoleLog)
+
+# Copy console log into unified log_data/all as well for easier search
+try {
+    $unifiedDir = Join-Path $root (Join-Path 'log_data/all' (Join-Path $date $sub))
+    New-Item -ItemType Directory -Force -Path $unifiedDir | Out-Null
+    Copy-Item -Path $consoleLog -Destination (Join-Path $unifiedDir (Split-Path $consoleLog -Leaf)) -Force
+} catch {}
+
+exit $code
